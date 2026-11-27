@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz – Toma de Decisiones</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f4f2ec;--surface:#fff;--surface2:#f8f7f2;--accent:#3566a8;--accent-light:#e8eff9;--accent-dark:#203f6b;--green:#639922;--green-light:#eaf3de;--green-dark:#27500a;--red:#d94b4b;--red-light:#fcebea;--red-dark:#701d1d;--line:#d3d1c7;--muted:#6b6b68;--text:#1a1a18;--radius:14px}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:2rem 1rem 4rem}
+.container{width:100%;max-width:700px}
+header{text-align:center;margin-bottom:2rem;padding-top:1rem}
+.badge{display:inline-block;background:var(--accent-light);color:var(--accent-dark);font-family:'Syne',sans-serif;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 14px;border-radius:999px;margin-bottom:12px}
+h1,h2,.q-text,.btn{font-family:'Syne',sans-serif}
+h1{font-size:clamp(24px,5vw,32px);font-weight:800;line-height:1.2}
+header p{font-size:14px;color:var(--muted);margin-top:7px}
+.screen{display:none}.screen.active{display:block}
+.start-card,.question-card,.end-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.start-card,.end-card{text-align:center;padding:2.5rem 1.5rem}
+.start-icon{font-size:58px;display:block;margin-bottom:1rem}
+.start-card h2{font-size:22px;margin-bottom:8px}
+.start-card p{font-size:14px;color:var(--muted);line-height:1.65;margin:0 auto 1.7rem;max-width:500px}
+.stats{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-bottom:1.8rem}
+.pill{background:var(--surface2);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:13px;color:var(--muted)}
+.pill strong{color:var(--text)}
+.btn{border:0;cursor:pointer;font-weight:700;transition:.15s}
+.btn-start{background:var(--accent);color:white;padding:14px 38px;border-radius:99px;font-size:15px}
+.btn-start:hover{background:var(--accent-dark);transform:translateY(-1px)}
+.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}
+.prog-label{font-size:13px;color:var(--muted)}
+.score-chip{background:white;border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:13px}
+.score-chip span{color:var(--accent);font-weight:800}
+.progress-track{height:7px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:1.2rem}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#6b9bd3);transition:width .3s}
+.question-card{padding:1.5rem;margin-bottom:1rem}
+.q-meta{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px}
+.q-num{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.q-theme{font-size:11px;color:var(--muted);background:var(--surface2);padding:4px 10px;border-radius:99px}
+.q-text{font-size:18px;font-weight:700;line-height:1.5}
+.answers-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+.answer-btn{display:flex;align-items:flex-start;gap:10px;padding:13px;background:white;border:1px solid var(--line);border-radius:9px;cursor:pointer;text-align:left;font:13px/1.5 'DM Sans',sans-serif;color:var(--text);transition:.15s}
+.answer-btn:hover:not(:disabled){border-color:var(--accent);background:var(--accent-light)}
+.answer-btn:disabled{cursor:default}
+.letter{width:24px;height:24px;flex:0 0 24px;display:grid;place-items:center;border-radius:6px;background:var(--accent-light);color:var(--accent-dark);font:800 11px 'Syne',sans-serif}
+.answer-btn.correct,.answer-btn.reveal{background:var(--green-light);border-color:var(--green);color:var(--green-dark)}
+.answer-btn.wrong{background:var(--red-light);border-color:var(--red);color:var(--red-dark)}
+.feedback{display:none;padding:13px 15px;border-radius:9px;font-size:13px;line-height:1.6;margin-bottom:1rem}
+.feedback.correct{display:block;background:var(--green-light);border:1px solid var(--green);color:var(--green-dark)}
+.feedback.wrong{display:block;background:var(--red-light);border:1px solid var(--red);color:var(--red-dark)}
+.btn-next{display:none;width:100%;padding:13px;border-radius:9px;border:1px solid var(--line);background:white;font-size:14px}
+.btn-next:hover{background:var(--surface2)}
+.trophy{font-size:55px;display:block;margin-bottom:1rem}
+.big-score{font:800 48px 'Syne',sans-serif;color:var(--accent)}
+.end-sub{font-size:14px;color:var(--muted);margin:5px 0 1.5rem}
+.end-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:1.5rem}
+.stat{background:var(--surface2);border-radius:9px;padding:13px 8px}
+.stat strong{display:block;font:800 23px 'Syne',sans-serif}
+.stat span{font-size:12px;color:var(--muted)}
+.end-msg{font-size:14px;margin-bottom:1.5rem}
+.btn-restart{background:var(--surface2);border:1px solid var(--line);border-radius:99px;padding:12px 28px;font-size:14px}
+.footer{text-align:center;color:#99978e;font-size:12px;margin-top:2rem}
+@media(max-width:520px){.answers-grid{grid-template-columns:1fr}.start-card{padding:2rem 1rem}.q-text{font-size:16px}.question-card{padding:1.2rem}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div class="badge">Administración · Repaso</div>
+  <h1>Toma de Decisiones</h1>
+  <p>Conceptos, etapas, factores y clasificación de las decisiones</p>
+</header>
+
+<section id="start-screen" class="screen active">
+ <div class="start-card">
+  <span class="start-icon">🧠</span>
+  <h2>¿Listo para el quiz?</h2>
+  <p>Comprueba cuánto sabes sobre la toma de decisiones. Lee cada pregunta, selecciona una respuesta y revisa la explicación para reforzar lo aprendido.</p>
+  <div class="stats">
+   <div class="pill"><strong>25</strong> preguntas</div>
+   <div class="pill"><strong>100</strong> puntos c/u</div>
+   <div class="pill">Orden <strong>aleatorio</strong></div>
+  </div>
+  <button class="btn btn-start" onclick="startGame()">¡Comenzar! →</button>
+ </div>
+</section>
+
+<section id="game-screen" class="screen">
+ <div class="game-top">
+  <span class="prog-label" id="prog-text">Pregunta 1 de 25</span>
+  <div class="score-chip">⭐ <span id="score-display">0</span> pts</div>
+ </div>
+ <div class="progress-track"><div class="progress-fill" id="prog-bar"></div></div>
+ <div class="question-card">
+  <div class="q-meta"><span class="q-num" id="q-num"></span><span class="q-theme" id="q-theme"></span></div>
+  <div class="q-text" id="q-text"></div>
+ </div>
+ <div class="answers-grid" id="answers"></div>
+ <div class="feedback" id="feedback" aria-live="polite"></div>
+ <button class="btn btn-next" id="next-btn" onclick="nextQuestion()">Siguiente →</button>
+</section>
+
+<section id="end-screen" class="screen">
+ <div class="end-card">
+  <span class="trophy" id="trophy">🏆</span>
+  <div class="big-score" id="end-score"></div>
+  <div class="end-sub" id="end-sub"></div>
+  <div class="end-stats">
+   <div class="stat"><strong id="s-correct">0</strong><span>Correctas</span></div>
+   <div class="stat"><strong id="s-wrong">0</strong><span>Incorrectas</span></div>
+   <div class="stat"><strong id="s-pct">0%</strong><span>Porcentaje</span></div>
+  </div>
+  <p class="end-msg" id="end-msg"></p>
+  <button class="btn btn-restart" onclick="startGame()">↩ Volver a jugar</button>
+ </div>
+</section>
+<div class="footer">Quiz de estudio · Toma de Decisiones</div>
+</div>
+
+<script>
+const allQuestions = [
+{q:"¿Qué es la toma de decisiones?",opts:["Un proceso para escoger entre dos o más alternativas","Una actividad exclusiva de la alta dirección","Una lista de problemas sin soluciones","Un método para eliminar todos los riesgos"],ans:0,tema:"Concepto",exp:"La toma de decisiones es el proceso durante el cual una persona o grupo debe escoger entre dos o más alternativas."},
+{q:"¿Qué tres elementos debe poseer un administrador para ser eficaz al tomar decisiones?",opts:["Autoridad, dinero y rapidez","Conocimientos técnicos, experiencia y manejo de algún método","Creatividad, suerte y poder","Información ilimitada, tiempo y seguridad"],ans:1,tema:"Administración",exp:"El material destaca los conocimientos técnicos adecuados, la experiencia suficiente y saber manejar por lo menos algún método de toma de decisiones."},
+{q:"¿Con qué comienza toda toma de decisión?",opts:["Con la elección de una alternativa","Con la implementación","Con la detección de un problema","Con la evaluación de resultados"],ans:2,tema:"Proceso",exp:"Toda toma de decisión empieza con la detección de un problema."},
+{q:"¿Cuál es el primer paso para tomar una decisión correcta?",opts:["Evaluar las alternativas","Definir claramente el problema","Aplicar la decisión","Identificar los recursos humanos"],ans:1,tema:"Proceso",exp:"Primero se debe definir el problema en forma clara. Después se formulan objetivos, se identifican restricciones y alternativas, y se evalúan."},
+{q:"Después de definir el problema, ¿qué se debe formular?",opts:["Los objetivos","Las recompensas","Las sanciones","Los resultados definitivos"],ans:0,tema:"Proceso",exp:"Una vez definido el problema, se formula el o los objetivos que se desean alcanzar."},
+{q:"¿Cuál de estos elementos forma parte de los pasos para tomar una decisión correcta?",opts:["Ignorar las restricciones","Evitar comparar opciones","Identificar alternativas de solución","Elegir sin analizar"],ans:2,tema:"Proceso",exp:"Entre los pasos indicados están identificar las restricciones, identificar alternativas de solución y evaluar las alternativas para elegir la mejor."},
+{q:"¿Cuál de los siguientes aparece como factor que se toma en cuenta al decidir?",opts:["La incertidumbre","El color del documento","El tamaño de la oficina","La cantidad de reuniones"],ans:0,tema:"Factores",exp:"El material menciona factores como conocimiento, incertidumbre, emoción, riesgo, seguridad, convicción, actitud, creatividad y razón."},
+{q:"¿Qué nivel organizacional corresponde a la planificación global de toda la empresa?",opts:["Operativo","Táctico","Estratégico","Técnico"],ans:2,tema:"Niveles",exp:"El nivel estratégico corresponde a la alta dirección y a la planificación global de toda la empresa."},
+{q:"¿Qué caracteriza al nivel táctico?",opts:["Desarrolla las operaciones cotidianas","Planifica los subsistemas empresariales","Define únicamente la visión global","Se ocupa solo de tareas individuales"],ans:1,tema:"Niveles",exp:"El nivel táctico se encarga de la planificación de los subsistemas empresariales."},
+{q:"¿Qué actividades corresponden al nivel operativo?",opts:["La planificación global","La definición de objetivos generales","El desarrollo de operaciones cotidianas o rutinarias","La diversificación de toda la empresa"],ans:2,tema:"Niveles",exp:"El nivel operativo se relaciona con el desarrollo de las operaciones diarias o rutinarias."},
+{q:"¿Cuál es el orden correcto al inicio del proceso detallado de decisión de la página 7?",opts:["Generar alternativas → identificar problema → ponderar criterios","Identificar problema → analizar criterios → ponderar criterios","Elegir alternativa → analizar problema → implementar","Evaluar efectividad → identificar problema → elegir"],ans:1,tema:"Etapas",exp:"El flujo comienza con la identificación de un problema, continúa con el análisis de los criterios de decisión y luego con la ponderación de criterios."},
+{q:"¿Qué etapa viene después de ponderar los criterios de decisión?",opts:["Generación de alternativas","Implementación","Evaluación de efectividad","Identificación del problema"],ans:0,tema:"Etapas",exp:"Después de ponderar los criterios se generan alternativas, que luego se analizan para elegir una."},
+{q:"¿Qué se hace después de implementar la alternativa elegida?",opts:["Se vuelve a formular el problema obligatoriamente","Se evalúa la efectividad de la alternativa","Se eliminan los objetivos","Se ignoran los resultados"],ans:1,tema:"Etapas",exp:"La última etapa del flujo de la página 7 es evaluar la efectividad de la alternativa implementada."},
+{q:"Según la toma racional de decisiones, ¿cuál es la primera actividad del proceso?",opts:["Elección de una alternativa","Evaluación de alternativas","Establecimiento de premisas","Implementación"],ans:2,tema:"Decisión racional",exp:"El proceso se concibe en cuatro actividades: establecimiento de premisas, identificación de alternativas, evaluación de alternativas y elección."},
+{q:"¿Cuál es la secuencia correcta del proceso racional presentado?",opts:["Premisas, alternativas, evaluación y elección","Alternativas, elección, premisas y evaluación","Evaluación, implementación, premisas y elección","Elección, premisas, evaluación y análisis"],ans:0,tema:"Decisión racional",exp:"El orden indicado es: establecer premisas, identificar alternativas, evaluar las alternativas y elegir una alternativa."},
+{q:"¿Cuál es una limitación de la toma racional de decisiones?",opts:["Siempre se conocen todas las condiciones futuras","Se pueden analizar absolutamente todas las alternativas","Existe incertidumbre sobre las condiciones futuras","La información nunca afecta las decisiones"],ans:2,tema:"Limitaciones",exp:"El material señala un alto grado de incertidumbre sobre las condiciones futuras y que no se pueden considerar todas las alternativas ni todos sus efectos."},
+{q:"¿Qué significa aplicar una racionalidad limitada?",opts:["Decidir sin objetivos","Reconocer que la información, el tiempo y la incertidumbre limitan el análisis","Elegir siempre la alternativa más costosa","Evitar evaluar las opciones"],ans:1,tema:"Limitaciones",exp:"La racionalidad está limitada por la información disponible, el tiempo y la incertidumbre."},
+{q:"¿Cuál de estos es un factor cuantitativo al evaluar alternativas?",opts:["Relaciones laborales","Condiciones políticas","Costos","Cambio tecnológico"],ans:2,tema:"Evaluación",exp:"Los factores cuantitativos incluyen tiempo, costos y ganancias."},
+{q:"¿Cuál de estos es un factor cualitativo al evaluar alternativas?",opts:["Ganancias","Tiempo","Costos","Relaciones laborales"],ans:3,tema:"Evaluación",exp:"Entre los factores cualitativos se encuentran las relaciones laborales, el cambio tecnológico y las condiciones políticas y sociales."},
+{q:"Una decisión de alto nivel, relacionada con los objetivos de la organización y de largo plazo, es:",opts:["Operacional","Táctica","Estratégica","Rutinaria"],ans:2,tema:"Clasificación por niveles",exp:"Las decisiones estratégicas involucran al alto nivel de dirección, tienen efectos de largo plazo y se relacionan con los objetivos de la organización."},
+{q:"Una campaña de publicidad para un plan de acción concreto es un ejemplo de decisión:",opts:["Táctica","Operacional","Programada necesariamente","De rutina diaria"],ans:0,tema:"Clasificación por niveles",exp:"El material presenta una campaña de publicidad y medidas para un plan de acción concreto como ejemplos de decisiones tácticas."},
+{q:"La programación de actividades de un equipo de trabajo es un ejemplo de decisión:",opts:["Estratégica","Operacional","De alta dirección","De diversificación"],ans:1,tema:"Clasificación por niveles",exp:"La programación de actividades de un equipo de trabajo aparece como ejemplo de decisión operacional."},
+{q:"¿Qué caracteriza a las decisiones programadas?",opts:["Son nuevas y nunca se han presentado","Son repetitivas y rutinarias, por lo que puede aplicarse un método ya empleado","Siempre requieren innovación organizacional","No tienen reglas ni procedimientos"],ans:1,tema:"Métodos",exp:"Las decisiones programadas son repetitivas y rutinarias; por ello se puede aplicar un método utilizado anteriormente."},
+{q:"¿Cuándo se utilizan las decisiones no programadas?",opts:["En problemas estructurados y repetitivos","En situaciones nuevas, poco definidas y no recurrentes","Solo para actividades cotidianas","Cuando existe una regla conocida para cada caso"],ans:1,tema:"Métodos",exp:"Se usan en situaciones nuevas y definidas vagamente que no son recurrentes; suelen requerir juicios subjetivos e innovación."},
+{q:"¿Cuál de las siguientes suele ser una decisión no programada?",opts:["Aplicar una regla rutinaria de producción","Repetir un procedimiento establecido","Tomar una decisión estratégica ante una situación nueva","Seguir una especificación ya existente"],ans:2,tema:"Métodos",exp:"En general, las decisiones estratégicas son no programadas porque requieren juicios subjetivos."},
+{q:"¿Cuál es el orden del proceso circular de la página 16?",opts:["Definir, analizar, evaluar alternativas, elegir y aplicar","Analizar, aplicar, definir, elegir y evaluar","Elegir, definir, aplicar, analizar y evaluar","Evaluar, definir, elegir, analizar y aplicar"],ans:0,tema:"Proceso",exp:"El diagrama presenta: definir el problema, analizarlo, evaluar las alternativas, elegir las alternativas y aplicar la decisión."},
+{q:"¿Por qué la definición del problema es un punto fundamental?",opts:["Porque permite saltarse las demás etapas","Porque de ella depende todo el proceso","Porque garantiza que no exista riesgo","Porque sustituye la evaluación"],ans:1,tema:"Definición del problema",exp:"El material indica que es el punto fundamental del que depende todo el proceso."},
+{q:"¿Qué requisito se señala para definir el problema?",opts:["Conseguir la mayor información posible","Elegir rápidamente una solución","Evitar formular hipótesis","Consultar solo una opinión"],ans:0,tema:"Definición del problema",exp:"Se requiere conseguir la mayor información posible, considerando el límite de operatividad del proceso frente a una mayor riqueza de información."},
+{q:"¿Cuál es un error al definir un problema?",opts:["Identificar hechos relevantes","Formular hipótesis","Buscar soluciones antes de definir y entender el problema","Reunir información"],ans:2,tema:"Definición del problema",exp:"El error señalado es buscar soluciones antes de definir y entender el problema."},
+{q:"¿Qué elementos se mencionan para estudiar la situación del problema?",opts:["Cuadro sintomático, hechos relevantes e hipótesis","Presupuesto, publicidad y ventas","Premios, sanciones y horarios","Alternativas, resultados y recompensas"],ans:0,tema:"Definición del problema",exp:"El material menciona el cuadro sintomático de la situación, los hechos relevantes y la formulación de hipótesis."},
+{q:"¿Cuál de los siguientes es un factor limitativo o crítico?",opts:["El tiempo disponible","La decoración del lugar","El nombre de la empresa","La cantidad de páginas del informe"],ans:0,tema:"Factores limitativos",exp:"Entre los factores limitativos están el tiempo disponible, los recursos materiales, la escasez y cualificación del personal, el dinero, la movilidad y la ética."},
+{q:"¿Cuál es un ejemplo de factor limitativo relacionado con el personal?",opts:["La cualificación de las personas","El color de los uniformes","La ubicación del logotipo","El formato del informe"],ans:0,tema:"Factores limitativos",exp:"La cualificación de las personas y la escasez de recursos humanos aparecen como factores limitativos."},
+{q:"¿Cuál de los siguientes es un factor cuantitativo o crítico mencionado en la página 20?",opts:["Clima laboral","Riesgo de accidentes","Capital","Repercusiones sociales"],ans:2,tema:"Factores limitativos",exp:"Entre los factores cuantitativos se mencionan capital, costes, tiempos e inversiones."},
+{q:"¿Cuál es un factor cualitativo o intangible?",opts:["Capital","Costes","Tiempos","Repercusiones en el clima laboral"],ans:3,tema:"Factores limitativos",exp:"Las repercusiones en el clima laboral y el riesgo de accidentes asociados a ciertas inversiones se presentan como factores cualitativos o intangibles."}
+];
+
+let questions=[],current=0,score=0,correct=0,answered=false;
+const letters=["A","B","C","D"];
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active")}
+function startGame(){questions=shuffle(allQuestions).slice(0,25);current=0;score=0;correct=0;show("game-screen");renderQuestion()}
+function renderQuestion(){
+ answered=false;const q=questions[current];
+ document.getElementById("prog-text").textContent=`Pregunta ${current+1} de ${questions.length}`;
+ document.getElementById("score-display").textContent=score;
+ document.getElementById("prog-bar").style.width=`${(current+1)/questions.length*100}%`;
+ document.getElementById("q-num").textContent=`Pregunta ${current+1}`;
+ document.getElementById("q-theme").textContent=q.tema;
+ document.getElementById("q-text").textContent=q.q;
+ const grid=document.getElementById("answers");grid.innerHTML="";
+ q.opts.forEach((opt,i)=>{const b=document.createElement("button");b.className="answer-btn";const letter=document.createElement("span");letter.className="letter";letter.textContent=letters[i];const label=document.createElement("span");label.textContent=opt;b.append(letter,label);b.onclick=()=>selectAnswer(i);grid.appendChild(b)});
+ const fb=document.getElementById("feedback");fb.className="feedback";fb.style.display="none";fb.textContent="";
+ document.getElementById("next-btn").style.display="none";
+}
+function selectAnswer(idx){
+ if(answered)return;answered=true;const q=questions[current];const btns=document.querySelectorAll(".answer-btn");btns.forEach(b=>b.disabled=true);
+ const fb=document.getElementById("feedback");
+ if(idx===q.ans){score+=100;correct++;btns[idx].classList.add("correct");fb.className="feedback correct";fb.innerHTML=`<strong>✓ ¡Correcto! +100 puntos.</strong> ${q.exp}`}
+ else{btns[idx].classList.add("wrong");btns[q.ans].classList.add("reveal");fb.className="feedback wrong";fb.innerHTML=`<strong>✗ No es correcto.</strong> Respuesta correcta: <strong>${q.opts[q.ans]}</strong>. ${q.exp}`}
+ fb.style.display="block";document.getElementById("score-display").textContent=score;
+ const next=document.getElementById("next-btn");next.style.display="block";next.textContent=current<questions.length-1?"Siguiente →":"Ver resultados →";
+}
+function nextQuestion(){current++;if(current>=questions.length)showEnd();else renderQuestion()}
+function showEnd(){
+ show("end-screen");const pct=Math.round(correct/questions.length*100);
+ document.getElementById("trophy").textContent=pct>=80?"🏆":pct>=50?"⭐":"📘";
+ document.getElementById("end-score").textContent=`${score} pts`;
+ document.getElementById("end-sub").textContent=`${correct} de ${questions.length} respuestas correctas`;
+ document.getElementById("s-correct").textContent=correct;
+ document.getElementById("s-wrong").textContent=questions.length-correct;
+ document.getElementById("s-pct").textContent=pct+"%";
+ document.getElementById("end-msg").textContent=pct>=80?"¡Excelente trabajo! Tienes un buen dominio del tema.":pct>=50?"¡Buen esfuerzo! Repasa las explicaciones de las preguntas que fallaste.":"Sigue practicando. Revisar las etapas y clasificaciones te ayudará a mejorar.";
+}
+</script>
+</body>
+</html>
